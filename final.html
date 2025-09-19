@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Page App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url("bg.jpg") no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+    }
+    .container { display: none; }
+    .active { display: block; }
+
+    /* Login & Signup */
+    .wrapper {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      width: 350px;
+      margin: 60px auto;
+      text-align: center;
+    }
+    form div {
+      display: flex;
+      align-items: center;
+      background: #f1f1f1;
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    form input {
+      border: none;
+      outline: none;
+      background: transparent;
+      flex: 1;
+      font-size: 16px;
+      padding: 8px;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      background: #4e54c8;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #3b40a0; }
+
+    /* Dashboard */
+    .navbar {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 12px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .navbar button {
+      background: none;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 8px 16px;
+    }
+    .navbar button.active { color: #4e54c8; }
+
+    .content {
+      display: none;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      margin: 15px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .content.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Login -->
+  <div id="login" class="container active">
+    <div class="wrapper">
+      <h1>Login</h1>
+      <form id="login-form">
+        <div><input required type="email" id="login-email" placeholder="Email"></div>
+        <div><input required type="password" id="login-password" placeholder="Password"></div>
+        <button type="submit">Login</button>
+        <p>New here? <a href="#" onclick="showPage('signup')">Create an Account</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Signup -->
+  <div id="signup" class="container">
+    <div class="wrapper">
+      <h1>Signup</h1>
+      <form id="signup-form">
+        <div><input required type="text" id="signup-name" placeholder="Firstname"></div>
+        <div><input required type="email" id="signup-email" placeholder="Email"></div>
+        <div><input required type="password" id="signup-password" placeholder="Password"></div>
+        <div><input required type="password" id="signup-repeat" placeholder="Repeat Password"></div>
+        <button type="submit">Signup</button>
+        <p>Already have an account? <a href="#" onclick="showPage('login')">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="container">
+    <div class="navbar">
+      <button onclick="showTab('dashboard-home')" id="tab-dashboard" class="active">Dashboard</button>
+      <button onclick="showTab('inventory')" id="tab-inventory">Inventory</button>
+      <button onclick="showTab('recipe')" id="tab-recipe">Recipe</button>
+      <button onclick="showTab('profile')" id="tab-profile">Profile</button>
+    </div>
+
+    <div id="dashboard-home" class="content active">
+      <h2>Dashboard</h2>
+      <input type="file" accept="image/*" capture="environment">
+    </div>
+
+    <div id="inventory" class="content">
+      <h2>Inventory</h2>
+      <ul><li>Item 1</li><li>Item 2</li></ul>
+    </div>
+
+    <div id="recipe" class="content">
+      <h2>Recipe</h2>
+      <ul><li>Recipe 1</li><li>Recipe 2</li></ul>
+    </div>
+
+    <div id="profile" class="content">
+      <h2>Profile</h2>
+      <p><strong>Name:</strong> <span id="profile-name">User</span></p>
+      <p><strong>Email:</strong> <span id="profile-email">example@email.com</span></p>
+      <button onclick="changePassword()">Change Password</button>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    let currentUserEmail = null;
+
+    function showPage(pageId) {
+      document.querySelectorAll('.container').forEach(div => div.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.navbar button').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    function logout() {
+      currentUserEmail = null;
+      alert("You have been logged out.");
+      showPage('login');
+    }
+
+    function changePassword() {
+      if (!currentUserEmail) {
+        alert("You must be logged in.");
+        return;
+      }
+      const oldPass = prompt("Enter your current password:");
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+      let user = users.find(u => u.email === currentUserEmail);
+
+      if (!user || user.pass !== oldPass) {
+        alert("Incorrect current password!");
+        return;
+      }
+
+      const newPass = prompt("Enter your new password:");
+      if (!newPass) return;
+      user.pass = newPass;
+      localStorage.setItem('users', JSON.stringify(users));
+      alert("Password changed! Please log in again.");
+      logout();
+    }
+
+    // Signup
+    document.getElementById('signup-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const pass = document.getElementById('signup-password').value;
+      const repeat = document.getElementById('signup-repeat').value;
+      if (pass !== repeat) { alert("Passwords do not match"); return; }
+
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+      if (users.some(u => u.email === email)) {
+        alert("User already exists!");
+        return;
+      }
+
+      users.push({ name, email, pass });
+      localStorage.setItem('users', JSON.stringify(users));
+      alert("Signup successful!");
+      showPage('login');
+    });
+
+    // Login
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-password').value;
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+      let user = users.find(u => u.email === email && u.pass === pass);
+
+      if (user) {
+        currentUserEmail = user.email;
+        document.getElementById('profile-name').textContent = user.name;
+        document.getElementById('profile-email').textContent = user.email;
+        showPage('dashboard');
+      } else {
+        alert("Invalid login!");
+      }
+    });
+  </script>
+</body>
+</html>
